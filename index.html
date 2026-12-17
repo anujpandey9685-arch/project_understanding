@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SicherungX — Ekdum Aasaan Guide</title>
+<meta name="claude:search" content="A very beginner-friendly, story-style illustrated guide to the SicherungX data-leak-prevention project, in a simple Hindi-English mix for someone who knows nothing about coding. It defines every basic word and technology (file, folder, server, database, API, Python, Flask, SQLite, AI, Isolation Forest), explains what and why, shows the data flow and architecture as animations, walks through every file and bit of code, and tells how to run it.">
+<style>
+  :root{
+    --navy:#0f172a; --slate8:#1e293b; --slate7:#334155; --slate5:#64748b;
+    --slate3:#cbd5e1; --slate1:#f1f5f9; --sky:#38bdf8; --sky5:#0ea5e9;
+    --indigo:#6366f1; --emerald:#10b981; --red:#ef4444; --amber:#f59e0b; --white:#fff;
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f8fafc;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;line-height:1.75;font-size:18px}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+  header.hero{background:linear-gradient(160deg,#0f172a,#1e293b);color:#fff;padding:60px 0 50px;text-align:center}
+  header.hero .wrap{max-width:780px}
+  .badge{display:inline-block;background:rgba(56,189,248,.15);color:var(--sky);font-weight:700;font-size:13px;letter-spacing:2px;padding:6px 14px;border-radius:999px;text-transform:uppercase}
+  h1{font-size:42px;line-height:1.12;margin:18px 0 10px}
+  .hero p{color:#94a3b8;font-size:20px;margin:0 auto;max-width:620px}
+  .hero .who{margin-top:20px;color:#cbd5e1;font-size:15px}
+  section{padding:40px 0;border-bottom:1px solid #e2e8f0}
+  h2{font-size:29px;margin:0 0 6px;color:var(--navy);display:flex;align-items:center;gap:12px;line-height:1.2}
+  h2 .em{font-size:32px}
+  .lead{color:var(--slate5);font-size:17px;margin:0 0 20px}
+  h3{font-size:21px;margin:26px 0 8px;color:var(--navy)}
+  p{margin:12px 0}
+  .big{background:#fff;border:2px solid var(--sky);border-radius:16px;padding:22px 24px;font-size:20px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+  .big b{color:var(--sky5)}
+  .cards{display:grid;grid-template-columns:1fr;gap:16px;margin:20px 0}
+  @media(min-width:640px){.cards.c3{grid-template-columns:1fr 1fr 1fr}.cards.c2{grid-template-columns:1fr 1fr}}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
+  .card .ic{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:12px}
+  .card h4{margin:0 0 6px;font-size:18px;color:var(--navy)}
+  .card p{margin:0;font-size:15px;color:var(--slate5)}
+  .gifwrap{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;text-align:center;box-shadow:0 6px 20px rgba(15,23,42,.06)}
+  .gifwrap img{max-width:100%;border-radius:8px}
+  .cap{color:var(--slate5);font-size:14px;font-style:italic;margin-top:10px}
+  .step{display:flex;gap:16px;align-items:flex-start;margin:14px 0;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px}
+  .step .n{flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:var(--sky5);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .step h4{margin:0 0 4px;font-size:17px;color:var(--navy)}
+  .step p{margin:0;font-size:15px;color:var(--slate5)}
+  .note{background:#ecfdf5;border-left:4px solid var(--emerald);border-radius:8px;padding:14px 18px;margin:16px 0;font-size:16px}
+  .warn{background:#fef2f2;border-left:4px solid var(--red);border-radius:8px;padding:14px 18px;margin:16px 0;font-size:16px}
+  .tip{background:#eff6ff;border-left:4px solid var(--sky5);border-radius:8px;padding:14px 18px;margin:16px 0;font-size:16px}
+  .dict{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:4px 20px;margin:16px 0;box-shadow:0 4px 14px rgba(15,23,42,.04)}
+  .dict .row{padding:16px 0;border-bottom:1px solid #eef2f7}
+  .dict .row:last-child{border-bottom:none}
+  .dict .w{font-weight:700;color:var(--navy);font-size:18px}
+  .dict .w .tag{font-size:12px;font-weight:700;color:var(--sky5);background:#e0f2fe;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  .dict .d{margin:6px 0 0;color:var(--slate7);font-size:16px}
+  .dict .why{margin:6px 0 0;color:var(--slate5);font-size:14.5px;font-style:italic}
+  table.files{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;font-size:15px}
+  table.files td{padding:12px 14px;border-bottom:1px solid #eef2f7;vertical-align:top}
+  table.files tr:last-child td{border-bottom:none}
+  table.files td.f{font-family:"Courier New",monospace;color:var(--indigo);font-weight:700;white-space:nowrap;width:1%}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.5}
+  pre .c{color:#64748b}
+  pre .k{color:#38bdf8}
+  code{background:#eef2f7;color:#334155;padding:2px 6px;border-radius:5px;font-size:15px}
+  .scale{display:flex;height:40px;border-radius:999px;overflow:hidden;margin:16px 0;font-size:13px;font-weight:700;color:#fff}
+  .scale div{display:flex;align-items:center;justify-content:center}
+  footer{background:#0f172a;color:#94a3b8;text-align:center;padding:40px 20px;font-size:15px}
+  footer b{color:#fff}
+  .toc{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin-top:24px;text-align:left;display:inline-block}
+  .toc a{color:var(--sky5);text-decoration:none;font-size:15px}
+  .toc a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">SicherungX · Ekdum Aasaan Guide</span>
+    <h1>Poora project — ek kahani ki tarah 🧒📖</h1>
+    <p>Hindi + English mix me. Maan lo aapko coding ka <b>C bhi nahi aata</b> — koi baat nahi. Hum zero se shuru karenge. 😊</p>
+    <div class="who">Har shabd, har technology, har file — sab aasaan bhasha me, "kya" aur "kyun" ke saath.</div>
+    <div class="toc">
+      <b>Is page me kya hai:</b><br>
+      <a href="#shabd">0. Pehle kuch aasaan shabd (ABCD)</a><br>
+      <a href="#kya">1. Ye project kya hai?</a> · <a href="#teen">2. Teen dost</a><br>
+      <a href="#flow">3. Data ka safar 🎬</a> · <a href="#system">4. Poora system 🎬</a><br>
+      <a href="#ai">5. AI ka dimaag 🧠</a> · <a href="#tech">6. Technology dictionary</a><br>
+      <a href="#files">7. Har file ka naam &amp; kaam</a> · <a href="#code">8. Code aasaan bhasha me</a><br>
+      <a href="#run">9. Kaise chalayein</a> · <a href="#story">10. Ek poori kahani</a>
+    </div>
+  </div>
+</header>
+
+<section id="shabd"><div class="wrap">
+  <h2><span class="em">🔤</span> 0. Pehle kuch aasaan shabd</h2>
+  <p class="lead">Aage badhne se pehle, kuch basic computer ke shabd — bilkul aasaan. Ye samajh liye to baaki sab paani jaisa ho jaayega.</p>
+  <div class="dict">
+    <div class="row"><div class="w">File (फाइल) <span class="tag">cheez</span></div>
+      <p class="d">Ek file matlab computer me rakhi ek "cheez" — jaise ek photo, ek note, ya ek code ka page. Jaise copy me ek page hota hai, waise computer me ek file.</p></div>
+    <div class="row"><div class="w">Folder (फोल्डर) <span class="tag">dibba</span></div>
+      <p class="d">Folder ek "dibba" hai jisme bahut saari files rakhi jaati hain, taaki saamaan bikhre na. Jaise almari me alag-alag khaane.</p></div>
+    <div class="row"><div class="w">Code / Program <span class="tag">nuskha</span></div>
+      <p class="d">Code matlab computer ko diye gaye "instructions" (hidaayat) — "ye karo, phir wo karo". Ek recipe/nuskha jaisa jo computer follow karta hai.</p></div>
+    <div class="row"><div class="w">Run karna (चलाना) <span class="tag">chaloo</span></div>
+      <p class="d">Code ko "run" karna matlab usey chaloo karna — taaki wo apna kaam karne lage.</p></div>
+    <div class="row"><div class="w">Terminal <span class="tag">command khidki</span></div>
+      <p class="d">Ek kaali khidki (black window) jahan hum computer ko typing se seedha order dete hain. Jaise <code>python app.py</code> likhne par program chalu ho jaata hai.</p></div>
+    <div class="row"><div class="w">Server &amp; Client <span class="tag">dukaan &amp; grahak</span></div>
+      <p class="d">Server = ek badi "dukaan" jo cheezein deti hai. Client = "grahak" jo maangta hai. Jaise aapka browser (client) ek website (server) se page maangta hai.</p>
+      <p class="why">Isme: "office/dimaag" server hai, aur chowkidar + boss ki screen client hain.</p></div>
+    <div class="row"><div class="w">Internet / HTTP <span class="tag">daak-system</span></div>
+      <p class="d">HTTP wo "bhasha/niyam" hai jisse ek computer doosre ko internet par sandesh (message) bhejta hai. Jaise chitthi bhejne ka tareeka.</p></div>
+    <div class="row"><div class="w">Database <span class="tag">register / almari</span></div>
+      <p class="d">Ek jagah jahan saari jaankari sambhaal ke rakhi jaati hai — jaise ek register jisme sab likha jaata hai, aur jab chaaho dekh sakte ho.</p></div>
+    <div class="row"><div class="w">Frontend &amp; Backend <span class="tag">dikhne wala &amp; andar ka</span></div>
+      <p class="d">Frontend = jo aankhon se dikhta hai (buttons, screen, colours). Backend = jo peeche chhupa ke kaam karta hai (sochna, save karna). Jaise car ka dashboard (frontend) aur engine (backend).</p></div>
+    <div class="row"><div class="w">API <span class="tag">khidki / counter</span></div>
+      <p class="d">API ek "counter/khidki" hai jahan se ek program doosre program se baat karta hai — "mujhe ye do", "ye le lo". Jaise bank me cheque jama karne ki khidki.</p></div>
+    <div class="row"><div class="w">Library <span class="tag">ready-made aujaar</span></div>
+      <p class="d">Pehle se bane-banaye "tools" jo koi aur bana chuka hai, taaki humein sab zero se na banana pade. Jaise cake banane ke liए ready-made mix.</p></div>
+    <div class="row"><div class="w">AI (Artificial Intelligence) <span class="tag">robot-dimaag</span></div>
+      <p class="d">Ek computer program jo "sochne/seekhne" jaisa kaam karta hai — pattern dekh ke andaaza lagaata hai, bina har cheez ko haath se bataaye.</p></div>
+  </div>
+  <div class="note">👆 Bas! Itne shabd samajh gaye, to aage sab kahani lagegi, mushkil nahi. 😄</div>
+</div></section>
+
+<section id="kya"><div class="wrap">
+  <h2><span class="em">🛡️</span> 1. Ye project kya hai?</h2>
+  <div class="big">
+    <b>SicherungX</b> ek <b>digital chowkidar (guard)</b> hai. 🧑‍✈️<br>
+    Ye office ke computers par chup-chaap nazar rakhta hai — taaki koi bande apni company ki
+    <b>secret files churaa ke baahar na le jaaye</b>. Gadbad hote hi ye turant <b>boss ko alarm</b> bhej deta hai. 🚨
+  </div>
+  <h3>Kahani se samjho</h3>
+  <p>Socho ek badi company hai jahan 100 log kaam karte hain. Har insaan ke paas ek laptop hai jisme
+  company ki important files hain (customers ki jaankari, paise ka hisaab, naye design).</p>
+  <p>Ab ek bura insaan ye files <b>USB pendrive me copy karke</b> ya <b>internet par upload karke</b> chori
+  kar sakta hai. Company ko kabhi-kabhi <b>hafton baad</b> pata chalta hai — tab tak bahut der ho chuki hoti hai. 😟</p>
+  <p><b>SicherungX</b> isi ko rokta hai. Ye har laptop par ek chhota "chowkidar" bithaata hai jo dekhta rehta hai,
+  aur gadbad hote hi boss ki screen par <b>laal batti</b> jalaa deta hai — chori hone se <b>pehle</b>. 🔴</p>
+  <p class="lead" style="margin-top:18px"><b>DLP = Data Leak Prevention</b> = "data (jaankari) ko leak (chori/baahar) hone se rokna".</p>
+  <div class="tip">💡 <b>Why (kyun zaroori hai):</b> Aaj har company ka sabse keemti saamaan uska <b>data</b> hai. Ye chori ho jaye to company ko crore ka nuksaan aur bharosa dono chala jaata hai. Isliye aisa chowkidar chahiye.</div>
+</div></section>
+
+<section id="teen"><div class="wrap">
+  <h2><span class="em">👨‍👩‍👦</span> 2. Teen dost (3 parts)</h2>
+  <p class="lead">SicherungX ke 3 hisse hain — inhe 3 dost samjho jo mil ke kaam karte hain.</p>
+  <div class="cards c3">
+    <div class="card">
+      <div class="ic" style="background:#e0f2fe;color:#0ea5e9">🕵️</div>
+      <h4>1. Agent — Chowkidar</h4>
+      <p>Har laptop par baitha chhota program. Dekhta hai: USB laga? Files copy hui? Upload hua? Phir report bhejta hai.</p>
+    </div>
+    <div class="card">
+      <div class="ic" style="background:#e0e7ff;color:#6366f1">🧠</div>
+      <h4>2. Backend + AI — Dimaag</h4>
+      <p>Bada "office" jahan saari reports aati hain. Yahan AI baitha hai jo sochta hai: "normal hai ya shaq wali baat?"</p>
+    </div>
+    <div class="card">
+      <div class="ic" style="background:#d1fae5;color:#10b981">📺</div>
+      <h4>3. Dashboard — Boss ki Screen</h4>
+      <p>Boss (admin) ki screen. Yahan sab live dikhta hai aur boss khatre wale laptop ko "block" kar sakta hai.</p>
+    </div>
+  </div>
+  <div class="note">👉 <b>Yaad rakho:</b> Chowkidar <b>dekhta</b> hai → Dimaag <b>sochta</b> hai → Boss ki screen par <b>dikhta</b> hai. Bas itna hi!</div>
+</div></section>
+
+<section id="flow"><div class="wrap">
+  <h2><span class="em">🎬</span> 3. Data ka safar (animation)</h2>
+  <p class="lead">Ek "ghatna" (jaise USB lagana) report ban ke boss tak kaise pahunchti hai — neeche chalti hui animation me dekho.</p>
+  <div class="gifwrap">
+    <img src="flow.gif" alt="Data flow animation: Collect, Transmit, Score, Store and Alert, Visualise">
+    <div class="cap">Ek dot (goli) poore raste par chalti hai — yahi "data" hai jo safar karta hai.</div>
+  </div>
+  <div class="step"><div class="n">1</div><div><h4>Collect — इकट्ठा karna</h4><p>Chowkidar laptop par dekhta hai: USB laga, 5 files copy hui, ya kuch upload hua.</p></div></div>
+  <div class="step"><div class="n">2</div><div><h4>Transmit — bhejna</h4><p>Har 15 second me chowkidar choti reports ek saath office (server) ko bhej deta hai.</p></div></div>
+  <div class="step"><div class="n">3</div><div><h4>Score — number dena</h4><p>AI us report ko 0 se 100 ka "risk number" deta hai. Bada number = zyada shaq.</p></div></div>
+  <div class="step"><div class="n">4</div><div><h4>Store &amp; Alert — save + alarm</h4><p>Report register (database) me save hoti hai. Number 70+ hua → turant alarm! 🚨</p></div></div>
+  <div class="step"><div class="n">5</div><div><h4>Visualise — dikhana</h4><p>Boss ki screen apne aap update hoti hai aur nayi ghatna live dikhne lagti hai.</p></div></div>
+  <div class="tip">💡 <b>Offline bhi safe:</b> Internet chala gaya? Chowkidar reports sambhaal ke rakhta hai, aur internet aate hi sab bhej deta hai. Kuch kho-ta nahi.</div>
+</div></section>
+
+<section id="system"><div class="wrap">
+  <h2><span class="em">🎬</span> 4. Poora system kaise juda hai</h2>
+  <p class="lead">Teeno dost aapas me kaise jude hain — neeche "packets" (data ke chote tukde) behte hue dekho.</p>
+  <div class="gifwrap">
+    <img src="arch.gif" alt="Architecture animation: Agent to Backend plus AI to Dashboard, with a database below">
+    <div class="cap">Neele dot = data jo Chowkidar → Dimaag → Boss ki screen tak jaata hai. Neeche Database (register) sab likhta hai.</div>
+  </div>
+  <p>Ye ek <b>"three-tier" (teen-manzil) design</b> hai: teen hisse alag-alag kaam karte hain par internet (HTTP)
+  se jude rehte hain. Beech me ek <b>secret chaabi (agent key)</b> hoti hai — iske bina koi <b>nakli report</b> nahi
+  bhej sakta. 🔑</p>
+  <div class="tip">💡 <b>Why three-tier?</b> Har hissa alag hone se — ek bigde to baaki chalte rahein, aur hum sirf ek hissa badal/sudhar sakte hain. Jaise ghar me kitchen, bedroom, bathroom alag.</div>
+</div></section>
+
+<section id="ai"><div class="wrap">
+  <h2><span class="em">🧠</span> 5. AI ka dimaag kaise sochta hai</h2>
+  <p class="lead">Sabse interesting hissa! AI kaise decide karta hai ki "ye shaq wali baat hai"?</p>
+  <p>AI ko pehle sikhaaya jaata hai ki <b>"normal" kya hota hai</b>. Jaise ek chowkidar jaanta hai ki din me 10-20 log
+  aana-jaana normal hai — par <b>raat 2 baje 300 log</b> aaye to kuch gadbad hai!</p>
+  <p>Ye AI (iska naam <b>Isolation Forest</b> hai) 4 cheezein dekhta hai:</p>
+  <div class="cards c2">
+    <div class="card"><h4>📁 Kitni files</h4><p>Ek ghante me kitni files chhui/copy hui.</p></div>
+    <div class="card"><h4>📤 Kitna upload</h4><p>Internet par kitne MB data bhej diya.</p></div>
+    <div class="card"><h4>🔌 USB kitni baar</h4><p>Pendrive kitni baar lagi.</p></div>
+    <div class="card"><h4>🕐 Kaunsa time</h4><p>Din me (normal) ya raat ko (shaq wali baat).</p></div>
+  </div>
+  <p>Phir ye ek <b>risk number (0–100)</b> deta hai. Rule simple:</p>
+  <div class="scale">
+    <div style="flex:70;background:var(--emerald)">0–69 : Normal, sab theek 😌</div>
+    <div style="flex:30;background:var(--red)">70–100 : ALARM! 🚨</div>
+  </div>
+  <p>Humne asli model test kiya — ye rahe uske asli numbers:</p>
+  <table class="files">
+    <tr><td>Normal kaam (din me)</td><td style="color:var(--emerald);font-weight:700">22 — theek ✅</td></tr>
+    <tr><td>2 GB ka bada upload</td><td style="color:var(--red);font-weight:700">77 — ALARM 🚨</td></tr>
+    <tr><td>Raat 2 baje 300+ files copy</td><td style="color:var(--red);font-weight:700">93 — ALARM 🚨</td></tr>
+  </table>
+  <div class="note">👉 Kisi ne AI ko "rule" nahi bataya ki "300 files bura hai". Usne <b>khud seekha</b> ki ye asaamaanya (unusual) hai. Yahi AI ka kamaal hai. ✨</div>
+</div></section>
+
+<section id="tech"><div class="wrap">
+  <h2><span class="em">🧰</span> 6. Technology dictionary — kya &amp; kyun</h2>
+  <p class="lead">Project me jo-jo tools use hue, sabka matlab aasaan bhasha me — aur "kyun use kiya".</p>
+  <div class="dict">
+    <div class="row"><div class="w">Python <span class="tag">bhasha</span></div>
+      <p class="d">Ek coding "bhasha" jisme program likhe jaate hain. Ye aasaan aur English jaisi hai, isliye seekhna saral.</p>
+      <p class="why">Kyun: poora project (chowkidar, dimaag, AI) Python me likha hai — ek hi bhasha me sab.</p></div>
+    <div class="row"><div class="w">Flask <span class="tag">chhota server</span></div>
+      <p class="d">Python ki ek library jisse "server/website" banta hai — jo requests sun ke jawab deta hai.</p>
+      <p class="why">Kyun: isse humne wo "office/dimaag" banaya jo reports leta hai aur boss ki screen dikhaata hai.</p></div>
+    <div class="row"><div class="w">Waitress <span class="tag">darbaan</span></div>
+      <p class="d">Ek tool jo Flask ko theek se, tez aur mazboot tareeke se chalaata hai (production ke liए).</p>
+      <p class="why">Kyun: taaki server asli duniya me bina girte chalu rahe.</p></div>
+    <div class="row"><div class="w">SQLite <span class="tag">register</span></div>
+      <p class="d">Ek chhota, aasaan database — poora bस ek file me. Koi bada setup nahi chahiye.</p>
+      <p class="why">Kyun: student project ke liए perfect — jaldi, halka, aur sambhaalna aasaan.</p></div>
+    <div class="row"><div class="w">scikit-learn <span class="tag">AI dibba</span></div>
+      <p class="d">Python ki ek famous library jisme ready-made AI/ML models hote hain.</p>
+      <p class="why">Kyun: ismein se humne "Isolation Forest" model uthaya — zero se AI banane ki zaroorat nahi padi.</p></div>
+    <div class="row"><div class="w">Isolation Forest <span class="tag">anokha pakadne wala</span></div>
+      <p class="d">Ek AI model jo "anokhi/unusual" cheezein pakadta hai. Ye seekhta hai ki bheed me kya "alag" dikh raha hai.</p>
+      <p class="why">Kyun: data chori ki harkat "normal se alag" hoti hai — isliye ye use hua.</p></div>
+    <div class="row"><div class="w">pandas &amp; NumPy <span class="tag">calculator</span></div>
+      <p class="d">Numbers aur tables ke saath kaam karne wali libraries — AI ko data taiyaar kar ke deti hain.</p></div>
+    <div class="row"><div class="w">psutil <span class="tag">laptop ka doctor</span></div>
+      <p class="d">Laptop ki haalat (USB, network) dekhne wali library.</p>
+      <p class="why">Kyun: chowkidar isse pata lagaata hai ki pendrive laga ya kitna upload hua.</p></div>
+    <div class="row"><div class="w">watchdog <span class="tag">file ka pehredaar</span></div>
+      <p class="d">Jab koi file banti/badalti hai to turant bata deti hai.</p>
+      <p class="why">Kyun: chowkidar isse "files copy ho rahi hain" pakadta hai.</p></div>
+    <div class="row"><div class="w">requests <span class="tag">chitthi bhejne wala</span></div>
+      <p class="d">Internet par message/report bhejne wali library.</p>
+      <p class="why">Kyun: chowkidar isse apni report office (server) ko bhejta hai.</p></div>
+    <div class="row"><div class="w">Flask-Login <span class="tag">chowki-dwar</span></div>
+      <p class="d">Login/password sambhaalne wali library — kaun andar aa sakta hai ye tय karti hai.</p>
+      <p class="why">Kyun: sirf sahi admin hi boss ki screen dekh paaye.</p></div>
+    <div class="row"><div class="w">Tailwind CSS <span class="tag">sajawat</span></div>
+      <p class="d">Website ko sundar banane (colours, spacing, buttons) ka tez tareeka.</p>
+      <p class="why">Kyun: dashboard saaf-suthra aur professional dikhe.</p></div>
+    <div class="row"><div class="w">Docker &amp; Render <span class="tag">internet par ghar</span></div>
+      <p class="d">Docker project ko ek "dibbe" me band karta hai taaki kahin bhi same chale; Render internet par host karta hai (live link deta hai).</p>
+      <p class="why">Kyun: taaki project sirf aapke laptop par nahi, internet par bhi chale.</p></div>
+  </div>
+</div></section>
+
+<section id="files"><div class="wrap">
+  <h2><span class="em">📂</span> 7. Har file ka naam &amp; kaam</h2>
+  <p class="lead">Yaad rakho: <b>file</b> = ek page/cheez, <b>folder</b> = unka dibba. Neeche har file ka naam aur uska kaam — ekdum aasaan.</p>
+  <table class="files">
+    <tr><td class="f">backend/app.py</td><td>Pura system <b>chaloo (start)</b> karta hai. Ye "power button" jaisa hai. <code>backend</code> ek folder hai, <code>app.py</code> us folder ki file.</td></tr>
+    <tr><td class="f">backend/routes.py</td><td>Dil (heart). Yahan likha hai: login kaise ho, report aaye to kya karo, alarm kab banao, boss laptop block kare to kya ho. Saare "raaste" yahin.</td></tr>
+    <tr><td class="f">agent/agent.py</td><td>Chowkidar program 🕵️ — jo laptop par chalta hai aur USB/file/upload par nazar rakhta hai.</td></tr>
+    <tr><td class="f">ai_model/detector.py</td><td>AI-dimaag ka wo hissa jo report ko risk number deta hai.</td></tr>
+    <tr><td class="f">ai_model/train.py</td><td>AI ko "normal kya hai" sikhaata (train karta) hai.</td></tr>
+    <tr><td class="f">ai_model/dataset_gen.py</td><td>Practice ke liए nakli data banata hai (taaki AI seekh sake).</td></tr>
+    <tr><td class="f">database/db_init.py</td><td>Khaali register (database) aur uske 5 page (tables) banata hai. Pehla admin account bhi yahin banta hai.</td></tr>
+    <tr><td class="f">dashboard/templates/</td><td>Boss ki screen ke saare pages 📺 — login, dashboard, alerts, devices, audit. Jo aankhon se dikhta hai wo yahan.</td></tr>
+    <tr><td class="f">config.py</td><td>Settings — port number, secret chaabi, time-zone. Ek jagah sab control.</td></tr>
+    <tr><td class="f">utils/logger.py</td><td>Diary likhne wala — kya-kya hua uski note-book (log) banata hai.</td></tr>
+    <tr><td class="f">requirements.txt</td><td>"Shopping list" — project chalane ke liए kaunse tools (libraries) chahiye.</td></tr>
+    <tr><td class="f">render.yaml / Dockerfile</td><td>Internet par (live) deploy karne ke instructions.</td></tr>
+  </table>
+  <div class="tip">💡 Naam ka <b>.py</b> matlab ye ek <b>Python</b> file hai. <b>.html</b> matlab dikhne wala page. <b>.txt</b> matlab simple likhaai.</div>
+</div></section>
+
+<section id="code"><div class="wrap">
+  <h2><span class="em">💻</span> 8. Code ko aasaan bhasha me</h2>
+  <p class="lead">Thoda sa code — par darna mat! Har tukde ko kahani ki tarah samjhaaya hai.</p>
+
+  <h3>(a) AI risk number kaise deta hai</h3>
+  <pre><span class="c"># report ko dekho aur 0-100 number do</span>
+risk = 70 - (score * 200)
+<span class="k">if</span> risk &gt;= 70:
+    is_anomaly = 1   <span class="c"># shaq wali baat!</span></pre>
+  <p><b>Matlab:</b> AI andar ek "score" nikaalta hai, use 0–100 me badalta hai. 70 ya upar → "ye gadbad hai" maan leta hai. 🚨 (<code>if</code> ka matlab "agar").</p>
+
+  <h3>(b) Alarm kab banta hai (server par)</h3>
+  <pre><span class="k">if</span> risk &gt; 70.0:
+    save_alert(username, activity, risk)  <span class="c"># alarm banao</span></pre>
+  <p><b>Matlab:</b> Jaise hi risk 70 paar kare, server turant ek <b>alert</b> bana ke register me rakh deta hai — jo boss ki screen par dikhne lagta hai.</p>
+
+  <h3>(c) Chowkidar har 15 second me report bhejta hai</h3>
+  <pre><span class="k">while</span> True:        <span class="c"># hamesha</span>
+    time.sleep(15)   <span class="c"># 15 second ruko</span>
+    send(queue)      <span class="c"># jama reports bhej do</span></pre>
+  <p><b>Matlab:</b> <code>while True</code> = "hamesha chalte raho". Chowkidar choti baatein ek basket (queue) me jama karta hai aur har 15 second me poora basket office ko bhej deta hai.</p>
+
+  <div class="tip">💡 <b>Zaroori:</b> Passwords <b>chhupa (hashed)</b> ke rakhe jaate hain — koi seedha padh nahi sakta. Aur chowkidar <b>chhupta nahi</b> — login maangta hai, yani aapki marzi se hi chalta hai. ✅</div>
+</div></section>
+
+<section id="run"><div class="wrap">
+  <h2><span class="em">▶️</span> 9. Project kaise chalayein</h2>
+  <p class="lead">Do terminal chahiye — ek "office" (server) ke liए, ek "chowkidar" (agent) ke liए.</p>
+  <h3>Pehli baar setup</h3>
+  <pre>pip install -r requirements.txt   <span class="c"># saare tools laao</span>
+python ai_model/dataset_gen.py    <span class="c"># practice data</span>
+python ai_model/train.py          <span class="c"># AI ko sikhao</span></pre>
+  <h3>Terminal 1 — Server (ise chaloo chhod do 🟢)</h3>
+  <pre>python backend/app.py</pre>
+  <p>Ye admin ka password terminal me dikhayega — <b>note kar lo</b>. Phir browser me kholo: <code>http://127.0.0.1:5000</code></p>
+  <div class="warn">⚠️ Server wala terminal <b>band mat karna</b>. Wo "Serving on..." par ruka rehta hai — yahi sahi hai. Mac par port busy ho to <code>PORT=5055</code> use karo.</div>
+  <h3>Terminal 2 — Agent / Chowkidar</h3>
+  <pre>python agent/agent.py --server http://127.0.0.1:5000 --username admin</pre>
+  <p>Password daalo → chowkidar chaloo! "Devices" page par laptop dikhega aur "Dashboard" par activity aane lagegi. 🎉</p>
+</div></section>
+
+<section id="story"><div class="wrap">
+  <h2><span class="em">📖</span> 10. Ek poori kahani — leak kaise pakda jata hai</h2>
+  <p class="lead">Sab jod ke, ek asli example.</p>
+  <div class="step"><div class="n" style="background:var(--sky5)">1</div><div><h4>Raat 2 baje</h4><p>Ek employee apne laptop se <b>300+ files USB me copy</b> karne lagta hai.</p></div></div>
+  <div class="step"><div class="n" style="background:var(--sky5)">2</div><div><h4>Chowkidar dekhta hai</h4><p>Agent ye ghatna note karta hai aur report bhejta hai.</p></div></div>
+  <div class="step"><div class="n" style="background:var(--red)">3</div><div><h4>AI sochta hai</h4><p>Risk number = <b>92/100</b> — bahut zyada! (raat + itni files = shaq).</p></div></div>
+  <div class="step"><div class="n" style="background:var(--amber)">4</div><div><h4>Alarm bajta hai</h4><p>Boss ki screen par laal alert aa jaata hai 🚨.</p></div></div>
+  <div class="step"><div class="n" style="background:var(--emerald)">5</div><div><h4>Boss action leta hai</h4><p>Boss us laptop ko <b>block</b> kar deta hai, aur ye poora kaam audit-log me likh jaata hai.</p></div></div>
+  <div class="note" style="margin-top:20px">🎯 <b>Bas yahi hai SicherungX!</b> Chori hone se <b>pehle</b> pakad lena — hafton baad nahi, balki <b>seconds me</b>. 💪</div>
+</div></section>
+
+<footer>
+  <b>SicherungX</b> — An AI-Driven Data Leak Prevention System<br>
+  Anuj Pandey · Roll No: UA2503AIH337 · 2nd Semester Capstone Project<br>
+  Indian Institute of Technology (IIT) Patna
+</footer>
+
+</body>
+</html>
