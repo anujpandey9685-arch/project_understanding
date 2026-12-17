@@ -67,6 +67,31 @@
   .toc{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin-top:24px;text-align:left;display:inline-block}
   .toc a{color:var(--sky5);text-decoration:none;font-size:15px}
   .toc a:hover{text-decoration:underline}
+  /* floating setup button + popup */
+  .fab{position:fixed;right:20px;bottom:20px;z-index:50;background:var(--sky5);color:#fff;border:none;
+    border-radius:999px;padding:14px 20px;font-size:16px;font-weight:700;cursor:pointer;
+    box-shadow:0 10px 30px rgba(14,165,233,.5);display:flex;align-items:center;gap:8px}
+  .fab:hover{background:#0284c7}
+  .overlay{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.6);backdrop-filter:blur(3px);
+    display:none;align-items:center;justify-content:center;padding:18px}
+  .overlay.on{display:flex}
+  .modal{background:#fff;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;border-radius:18px;
+    box-shadow:0 30px 70px rgba(0,0,0,.4)}
+  .modal .mhead{position:sticky;top:0;background:#0f172a;color:#fff;padding:18px 22px;display:flex;
+    align-items:center;justify-content:space-between;border-radius:18px 18px 0 0}
+  .modal .mhead h3{margin:0;font-size:19px;color:#fff}
+  .modal .x{background:none;border:none;color:#94a3b8;font-size:26px;cursor:pointer;line-height:1}
+  .modal .mbody{padding:20px 22px}
+  .mstep{font-weight:700;color:var(--navy);font-size:15px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+  .mstep:first-child{margin-top:0}
+  .cmd{position:relative;background:#0f172a;border-radius:10px;padding:12px 14px;margin:8px 0}
+  .cmd code{display:block;background:none;color:#e2e8f0;font-family:"Courier New",monospace;font-size:13px;
+    white-space:pre-wrap;word-break:break-word;padding-right:64px}
+  .cmd .cp{position:absolute;top:8px;right:8px;background:#1e293b;color:#38bdf8;border:1px solid #334155;
+    border-radius:6px;font-size:11px;font-weight:700;padding:4px 9px;cursor:pointer}
+  .cmd .cp:hover{background:#334155}
+  .mnote{background:#eff6ff;border-left:4px solid var(--sky5);border-radius:8px;padding:10px 14px;
+    margin:14px 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -339,6 +364,60 @@ python ai_model/train.py          <span class="c"># AI ko sikhao</span></pre>
   Anuj Pandey · Roll No: UA2503AIH337 · 2nd Semester Capstone Project<br>
   Indian Institute of Technology (IIT) Patna
 </footer>
+
+<button class="fab" onclick="document.getElementById('cmdModal').classList.add('on')">⌨️ Setup &amp; Commands</button>
+
+<div class="overlay" id="cmdModal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="modal">
+    <div class="mhead">
+      <h3>⌨️ Setup &amp; Commands (Mac)</h3>
+      <button class="x" onclick="document.getElementById('cmdModal').classList.remove('on')">&times;</button>
+    </div>
+    <div class="mbody">
+      <div class="mnote">📁 Sab commands project folder me chalani hain: <code style="background:#dbeafe">cd ~/Downloads/SicherungX</code>. Har naye terminal me pehle <b>venv</b> chalu karo.</div>
+
+      <div class="mstep">🟢 1. Pehli baar setup (ek baar)</div>
+      <div class="cmd"><button class="cp" onclick="cpy(this)">Copy</button><code>cd ~/Downloads/SicherungX
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python ai_model/dataset_gen.py
+python ai_model/train.py</code></div>
+
+      <div class="mstep">🖥️ 2. Server chalao — Terminal 1 (band mat karna)</div>
+      <div class="cmd"><button class="cp" onclick="cpy(this)">Copy</button><code>source .venv/bin/activate
+ADMIN_PASSWORD=admin123 PORT=5055 python backend/app.py</code></div>
+      <div class="mnote">Phir browser me kholo: <b>http://127.0.0.1:5055</b> · login <b>admin / admin123</b></div>
+
+      <div class="mstep">🕵️ 3. Agent chalao — Terminal 2 (naya terminal)</div>
+      <div class="cmd"><button class="cp" onclick="cpy(this)">Copy</button><code>source .venv/bin/activate
+python agent/agent.py --server http://127.0.0.1:5055 --username admin</code></div>
+
+      <div class="mstep">🔴 4. Band / Kill karna</div>
+      <div class="mnote">Sabse aasaan: jis terminal me chal raha hai wahan <b>Ctrl + C</b> dabao.</div>
+      <div class="cmd"><button class="cp" onclick="cpy(this)">Copy</button><code>lsof -ti:5055 | xargs kill -9
+pkill -f "backend/app.py"
+pkill -f "agent/agent.py"</code></div>
+      <div class="mnote">⚠️ Server band ho to agent "Connection refused" dega. Dubara chalao to <b>pehle server, phir agent</b>.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function cpy(btn){
+    var txt = btn.parentElement.querySelector('code').innerText;
+    try{
+      navigator.clipboard.writeText(txt).then(function(){ flash(btn); }, function(){ fallback(txt,btn); });
+    }catch(e){ fallback(txt,btn); }
+  }
+  function flash(btn){ var o=btn.textContent; btn.textContent='✓ Copied'; setTimeout(function(){btn.textContent=o;},1400); }
+  function fallback(txt,btn){
+    var t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select();
+    try{ document.execCommand('copy'); flash(btn); }catch(e){ btn.textContent='Copy manually'; }
+    document.body.removeChild(t);
+  }
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') document.getElementById('cmdModal').classList.remove('on'); });
+</script>
 
 </body>
 </html>
